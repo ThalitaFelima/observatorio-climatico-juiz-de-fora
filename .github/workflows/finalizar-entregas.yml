@@ -124,6 +124,8 @@ jobs:
               for endereco, caminho, termo in [
                   ("https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora", "docs/evidencias/github_estrutura.png", "observatorio-climatico-juiz-de-fora"),
                   ("https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues", "docs/evidencias/github_issues.png", "Issues"),
+                  ("https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues/1", "docs/evidencias/github_issue_1.png", "Responsável"),
+                  ("https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues/4", "docs/evidencias/github_issue_4.png", "Responsável"),
               ]:
                   try:
                       guia=browser.new_page(viewport={"width":1400,"height":1050})

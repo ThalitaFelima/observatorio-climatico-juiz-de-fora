@@ -2,7 +2,7 @@
 ## Desenho técnico do Observatório Climático Local — revisão orientada pela devolutiva
 
 **Autora:** Thalita Ferreira Lima de Paula  
-**Docente:** [identificar o docente da atividade no AVA antes do envio]  
+**Docente identificado na apresentação do módulo:** Luís Henrique  
 **Repositório e issues:** https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora  
 **Disciplina:** Projeto Integrador Extensionista 2
 
@@ -120,6 +120,10 @@ O painel deverá ajudar moradores a consultar registros históricos em linguagem
 ![Estrutura de diretórios](../../evidencias/github_estrutura.png)
 
 ![Lista das issues](../../evidencias/github_issues.png)
+
+![Issue 1 — coleta, critério de conclusão e responsável](../../evidencias/github_issue_1.png)
+
+![Issue 4 — banco DuckDB, critério de conclusão e responsável](../../evidencias/github_issue_4.png)
 
 **Evidências visuais do repositório:** [issues e seus critérios de conclusão](https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues), [estrutura de diretórios](https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora); as capturas obtidas na verificação automatizada, quando disponíveis, estão em `docs/evidencias/github_issues.png` e `docs/evidencias/github_estrutura.png`. As issues foram verificadas individualmente e contêm descrição e critério de conclusão; não se atribuiu responsável nominal quando não consta.
 
