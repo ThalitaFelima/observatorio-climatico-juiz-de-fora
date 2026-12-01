@@ -2,7 +2,7 @@
 ## Desenho técnico do Observatório Climático Local — revisão orientada pela devolutiva
 
 **Autora:** Thalita Ferreira Lima de Paula  
-**Docente identificado na apresentação do módulo:** Luís Henrique  
+**Docente:** Vangela Tatiana Madalena Banhos  
 **Repositório e issues:** https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora  
 **Disciplina:** Projeto Integrador Extensionista 2
 
