@@ -14,5 +14,12 @@
   },
   "validacoes": "aprovadas",
   "observacao": "Ausências permanecem NULL; indicadores desconsideram NULL.",
+  "unidades_conferidas": true,
+  "fuso_conferido": true,
+  "coordenadas_grade": {
+    "latitude": -21.75747,
+    "longitude": -43.384613,
+    "elevacao_m": 704.0
+  },
   "linhas_no_banco_apos_carga": 30
 }
