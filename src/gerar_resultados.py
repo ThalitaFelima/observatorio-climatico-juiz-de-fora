@@ -12,19 +12,19 @@ def main():
         rows = con.execute("""SELECT COUNT(*) AS n,
             COUNT(DISTINCT data) AS datas,
             SUM(precipitacao_mm) AS chuva_total,
-            COUNT(*) FILTER (WHERE precipitacao_mm > 0) AS dias_chuva,
+            COUNT(*) FILTER (WHERE precipitacao_mm >= 1) AS dias_chuva,
             MAX(precipitacao_mm) AS maior_chuva,
             COUNT(precipitacao_mm) AS dias_com_chuva_disponivel,
             COUNT(temperatura_min) AS min_validos,
             COUNT(temperatura_max) AS max_validos
-            FROM clima_diario""").fetchone()
+            FROM clima_diario WHERE cidade='Juiz de Fora' AND uf='MG'""").fetchone()
         if rows[0] != 30 or rows[1] != 30:
             raise RuntimeError(f"Banco não contém 30 datas únicas: {rows[:2]}")
         primeira = con.execute("""SELECT data FROM clima_diario
             WHERE precipitacao_mm = (SELECT MAX(precipitacao_mm) FROM clima_diario)
             ORDER BY data LIMIT 1""").fetchone()
         contagem_dupla = con.execute("""SELECT COUNT(*) FROM
-            (SELECT cidade, data, COUNT(*) n FROM clima_diario GROUP BY 1,2 HAVING COUNT(*) > 1)""").fetchone()[0]
+            (SELECT cidade, uf, data, COUNT(*) n FROM clima_diario GROUP BY 1,2,3 HAVING COUNT(*) > 1)""").fetchone()[0]
         if contagem_dupla:
             raise RuntimeError("Foram encontradas duplicatas")
     qualidade = json.loads((ROOT / "dados" / "qualidade.json").read_text(encoding="utf-8"))
@@ -36,6 +36,7 @@ def main():
 **Localidade:** Juiz de Fora, MG (coordenadas de referência -21.764, -43.350).
 **Recorte:** 01 a 30 de outubro de 2026; fuso America/Sao_Paulo.
 **Parâmetros:** `{meta['url_consultada']}`.
+**Origem espacial real:** {meta.get('resposta_latitude', 'N/D')}, {meta.get('resposta_longitude', 'N/D')}; elevação {meta.get('resposta_elevation', 'N/D')} m; unidades {meta.get('resposta_daily_units', 'N/D')}.
 
 ## Qualidade dos dados
 
@@ -50,9 +51,9 @@ def main():
 
 ## Indicadores e interpretação
 
-1. **Precipitação total:** **{total if total is not None else 'N/D'} mm** (soma dos dias com informação). Indica o volume acumulado no ponto de referência, não volume de inundação urbana.
-2. **Dias com chuva:** **{dias} dias** com precipitação superior a zero, entre **{cobertura} dias** válidos. Não deve ser confundido com dias de alagamento.
-3. **Maior precipitação diária:** **{maxima if maxima is not None else 'N/D'} mm**, em **{primeira[0] if primeira else 'N/D'}**. Isso não comprova evento de inundação.
+1. **Precipitação total:** **{f'{total:.1f}' if total is not None else 'N/D'} mm** (soma dos dias com informação). Indica o volume acumulado no ponto de referência, não volume de inundação urbana.
+2. **Dias com chuva:** **{dias} dias** com precipitação ≥ 1 mm, entre **{cobertura} dias** válidos. Não deve ser confundido com dias de alagamento.
+3. **Maior precipitação diária:** **{f'{maxima:.1f}' if maxima is not None else 'N/D'} mm**, em **{primeira[0] if primeira else 'N/D'}**. Isso não comprova evento de inundação.
 
 ## Limitações
 A Open-Meteo disponibiliza dados meteorológicos históricos modelados/em grade, não necessariamente leituras de estação local. Uma única coordenada e 30 dias não descrevem a distribuição espacial nos bairros, nem demonstram ocorrência de alagamentos ou tendência climática. Em caso de risco, consultar Defesa Civil e alertas oficiais.

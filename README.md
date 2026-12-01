@@ -1,6 +1,7 @@
 # Observatório Climático Local — Juiz de Fora/MG
 
-Projeto Integrador Extensionista 2 • análise de dados meteorológicos e comunicação com a comunidade.
+**Autora:** Thalita Ferreira Lima de Paula  
+**Projeto Integrador Extensionista 2** · Repositório: https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora
 
 ## Sobre o projeto
 
@@ -15,8 +16,10 @@ O projeto não substitui os avisos oficiais da Defesa Civil: **registros de chuv
 - **Fonte:** API histórica [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api).
 - **Variáveis:** temperatura mínima diária (°C), temperatura máxima diária (°C) e precipitação diária (mm).
 - **Chuva acumulada:** 214,5 mm.
-- **Dias com precipitação acima de zero:** 30, sendo oito com menos de 1 mm.
+- **Dias com precipitação ≥ 1 mm:** 22 de 30 dias válidos (oito dias com menos de 1 mm).
 - **Maior precipitação diária:** 29,1 mm, em 30 de outubro.
+- **Maior acumulado de três dias:** 58,2 mm, de 3 a 5 de outubro.
+- **Média das máximas diárias:** 24,97 °C.
 
 Os 30 registros foram armazenados na tabela `clima_diario`, em DuckDB. A validação identificou zero duplicidades e zero valores ausentes nas três variáveis.
 
@@ -49,7 +52,11 @@ streamlit run src/app.py
 
 O painel permite escolher um intervalo de dias, visualizar os resultados correspondentes e baixar a tabela selecionada em CSV. Ele consulta o banco em modo de leitura, sem repetir a coleta.
 
-A pasta `dados/` contém a resposta original da API, o CSV diário, os metadados de coleta, o relatório de qualidade e o banco DuckDB. Os arquivos podem ser reproduzidos pelos scripts. A chave composta `(cidade, data)` evita duplicações em novas cargas.
+A pasta `dados/` contém a resposta original da API, o CSV diário, os metadados de coleta, o relatório de qualidade e o banco DuckDB. Os arquivos podem ser reproduzidos pelos scripts. A chave composta `(cidade, uf, data)` evita duplicações em novas cargas.
+
+## Proveniência e contexto regional
+
+A consulta requisitou (-21.764, -43.350), mas a grade retornada pela Open-Meteo tem coordenadas (-21.75747, -43.384613) e elevação de 704 m; fonte, unidades, fuso e data de coleta estão em `dados/metadados_coleta.json`. Notícias baseadas em dados do INMET registraram 305,5 mm no mês completo, contra normal mensal de 117,6 mm. **Não se misturam os números do INMET com a soma de 214,5 mm da Open-Meteo (1º a 30/10)**: instrumentos, pontos e recortes diferem. O Cemaden e a Defesa Civil disponibilizam observações/alertas locais, que não foram integrados ao banco. Não existe parceria formal com a Defesa Civil.
 
 ## Entrega das atividades
 
@@ -79,3 +86,12 @@ A consulta utiliza um ponto de referência na cidade, não dados específicos de
 
 - [Open-Meteo — API histórica](https://open-meteo.com/en/docs/historical-weather-api)
 - [Prefeitura de Juiz de Fora — suscetibilidade a inundações](https://sisurb.pjf.mg.gov.br/server/rest/services/SISURB_dcivil/inundacao/MapServer/0)
+
+## Referências institucionais para contextualização (fontes distintas dos dados da API)
+
+- [Cemaden: previsão de risco geo-hidrológico em 02/10/2026](https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/previsao-de-riscos-geo-hidrologicos-para-os-dias-01-10-02-10-03-10-e-04-10-2026)
+- [INMET: destaques meteorológicos de outubro de 2026](https://portal.inmet.gov.br/noticias/nota-sobre-os-destaques-meteorol%C3%B3gicos-de-outubro-de-2026)
+- [Notícia local citando dados do INMET: 305,5 mm e média de 117,6 mm](https://www.acessa.com/cidade/2026/11/amp/344824-juiz-de-fora-tem-dois-alertas-de-tempestades-e-registra-quase-o-dobro-da-chuva-esperada-em-tres-meses.html)
+- [Cemaden: rede pluviométrica e manutenção em Juiz de Fora](https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/equipes-tecnicas-do-cemaden-prosseguem-na-manutencao-de-equipamentos-na-regiao-de-juiz-de-fora)
+
+**Nota de comparabilidade:** a referência de **305,5 mm** diz respeito à estação do INMET e ao mês completo de outubro; **214,5 mm** é a soma obtida da grade Open-Meteo de **01 a 30/10/2026**. Nem o ponto espacial nem a cobertura temporal coincidem. É incorreto tomar sua diferença como erro de medição ou comparar diretamente os 214,5 mm à normal mensal de 117,6 mm para classificar o mês da grade. A normal ajuda a contextualizar os dados independentes da estação, sem substituir os indicadores calculados.

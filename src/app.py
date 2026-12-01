@@ -29,7 +29,7 @@ with duckdb.connect(str(BANCO), read_only=True) as con:
     df = con.execute(
         """SELECT data, temperatura_min, temperatura_max, precipitacao_mm
            FROM clima_diario
-           WHERE cidade = 'Juiz de Fora'
+           WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
              AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
            ORDER BY data"""
     ).df()
@@ -56,7 +56,7 @@ st.caption(
 
 prec = selecionados["precipitacao_mm"]
 total = prec.sum(min_count=1)
-dias_com_chuva = int((prec > 0).sum())
+dias_com_chuva = int((prec >= 1).sum())
 dias_validos = int(prec.count())
 maior = prec.max()
 
@@ -66,10 +66,22 @@ col2.metric("Dias com chuva", f"{dias_com_chuva} de {dias_validos} válidos")
 col3.metric("Maior chuva em um dia", f"{maior:.1f} mm" if pd.notna(maior) else "Sem dados")
 
 st.caption(
-    "Dia com chuva: precipitação maior que 0 mm. "
+    "Dia com chuva: precipitação de pelo menos 1 mm (limiar operacional). "
     "A chuva acumulada é a soma dos valores disponíveis no intervalo selecionado."
 )
 
+# Indicadores complementares: temperatura e concentração da chuva.
+temp_max = selecionados["temperatura_max"]
+media_temp_max = temp_max.mean()
+serie_3d = prec.rolling(3, min_periods=3).sum()
+maior_3d = serie_3d.max()
+final_3d = selecionados.loc[serie_3d.idxmax()]["data"] if pd.notna(maior_3d) else None
+st.markdown("#### Análises complementares")
+c4, c5 = st.columns(2)
+c4.metric("Média das máximas diárias", f"{media_temp_max:.2f} °C" if pd.notna(media_temp_max) else "Sem dados")
+c5.metric("Maior chuva em 3 dias consecutivos", f"{maior_3d:.1f} mm" if pd.notna(maior_3d) else "Sem dados")
+if final_3d is not None:
+    st.caption(f"Janela de três dias terminada em {final_3d:%d/%m/%Y}; exige três registros válidos.")
 st.markdown("### Como a chuva variou durante o período?")
 st.bar_chart(selecionados.set_index("data")["precipitacao_mm"])
 st.caption("Cada barra corresponde ao acumulado diário de precipitação, em milímetros (mm).")

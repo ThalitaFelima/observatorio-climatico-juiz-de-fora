@@ -11,5 +11,16 @@
   },
   "url_consultada": "https://archive-api.open-meteo.com/v1/archive?latitude=-21.764&longitude=-43.35&start_date=2026-10-01&end_date=2026-10-30&daily=temperature_2m_min%2Ctemperature_2m_max%2Cprecipitation_sum&timezone=America%2FSao_Paulo",
   "coletado_em_utc": "2026-11-20T20:19:53.646964+00:00",
-  "dias_retornados": 30
+  "dias_retornados": 30,
+  "resposta_latitude": -21.75747,
+  "resposta_longitude": -43.384613,
+  "resposta_elevation": 704,
+  "resposta_timezone": "America/Sao_Paulo",
+  "resposta_utc_offset_seconds": -10800,
+  "resposta_daily_units": {
+    "time": "iso8601",
+    "temperature_2m_min": "°C",
+    "temperature_2m_max": "°C",
+    "precipitation_sum": "mm"
+  }
 }

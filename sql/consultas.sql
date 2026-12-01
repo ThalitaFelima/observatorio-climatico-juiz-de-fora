@@ -12,19 +12,19 @@ SELECT
     COUNT(*) AS dias_registrados,
     COUNT(precipitacao_mm) AS dias_com_dado
 FROM clima_diario
-WHERE cidade = 'Juiz de Fora'
+WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
 GROUP BY cidade;
 
--- Pergunta 2: Em quantos dias houve precipitação superior a zero?
--- Um dia com 0,2 mm é contado como chuvoso; zero não equivale a dado ausente.
+-- Pergunta 2: Em quantos dias houve precipitação de pelo menos 1 mm?
+-- Limiar operacional >= 1 mm; 0,2 mm não conta, e NULL não equivale a zero.
 SELECT
     cidade,
-    COUNT(*) FILTER (WHERE precipitacao_mm > 0) AS dias_com_precipitacao,
+    COUNT(*) FILTER (WHERE precipitacao_mm >= 1) AS dias_com_precipitacao,
     COUNT(precipitacao_mm) AS dias_com_dado,
     COUNT(*) AS dias_registrados
 FROM clima_diario
-WHERE cidade = 'Juiz de Fora'
+WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
 GROUP BY cidade;
 
@@ -35,7 +35,7 @@ SELECT
     data,
     precipitacao_mm AS maior_precipitacao_diaria_mm
 FROM clima_diario
-WHERE cidade = 'Juiz de Fora'
+WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
   AND precipitacao_mm IS NOT NULL
 ORDER BY precipitacao_mm DESC, data ASC
@@ -50,7 +50,7 @@ SELECT
     COUNT(temperatura_min) AS minimas_validas,
     COUNT(temperatura_max) AS maximas_validas
 FROM clima_diario
-WHERE cidade = 'Juiz de Fora'
+WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30';
 
 -- Análise complementar: amplitude térmica diária (máxima - mínima).
@@ -58,7 +58,7 @@ SELECT
     data,
     ROUND(temperatura_max - temperatura_min, 1) AS amplitude_termica_c
 FROM clima_diario
-WHERE cidade = 'Juiz de Fora'
+WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
   AND temperatura_min IS NOT NULL
   AND temperatura_max IS NOT NULL
@@ -71,6 +71,28 @@ SELECT
     temperatura_max,
     precipitacao_mm
 FROM clima_diario
-WHERE cidade = 'Juiz de Fora'
+WHERE cidade = 'Juiz de Fora' AND uf = 'MG'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
 ORDER BY data;
+
+-- Indicador complementar: maior soma em três dias consecutivos, usando
+-- janela completa de 3 dias e exigindo 3 valores disponíveis.
+WITH sequencia AS (
+  SELECT data,
+         SUM(precipitacao_mm) OVER (ORDER BY data ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS total_3d_mm,
+         COUNT(precipitacao_mm) OVER (ORDER BY data ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS validos_3d,
+         ROW_NUMBER() OVER (ORDER BY data) AS numero
+  FROM clima_diario
+  WHERE cidade='Juiz de Fora' AND uf='MG'
+    AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30'
+)
+SELECT data AS data_final, ROUND(total_3d_mm, 1) AS chuva_3_dias_mm
+FROM sequencia WHERE numero >= 3 AND validos_3d = 3
+ORDER BY chuva_3_dias_mm DESC, data_final ASC LIMIT 1;
+
+-- Indicador de temperatura (uso da terceira variável coletada):
+SELECT ROUND(AVG(temperatura_max), 2) AS media_maximas_c,
+       COUNT(temperatura_max) AS dias_validos
+FROM clima_diario
+WHERE cidade='Juiz de Fora' AND uf='MG'
+  AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30';

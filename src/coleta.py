@@ -59,6 +59,10 @@ def coletar():
         "coletado_em_utc": datetime.now(timezone.utc).isoformat(),
         "dias_retornados": len(diario["time"]),
     }
+    # Metadados devolvidos pela API: não confundir coordenadas consultadas
+    # com a célula de grade efetivamente usada pelo serviço.
+    for campo in ("latitude", "longitude", "elevation", "timezone", "utc_offset_seconds", "daily_units"):
+        metadados["resposta_" + campo] = conteudo.get(campo)
     METADADOS.write_text(
         json.dumps(metadados, ensure_ascii=False, indent=2), encoding="utf-8"
     )

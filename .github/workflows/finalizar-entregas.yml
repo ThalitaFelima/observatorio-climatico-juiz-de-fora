@@ -36,6 +36,7 @@ jobs:
           python -m unittest discover -s tests -v
           python src/banco.py
           python src/banco.py
+          python src/gerar_resultados.py
       - name: Teste técnico do painel Streamlit
         run: |
           python - <<'PY'
@@ -43,9 +44,9 @@ jobs:
           app=AppTest.from_file("src/app.py").run(timeout=60)
           if len(app.exception):
               raise RuntimeError("Exceções no painel: "+str([x.message for x in app.exception]))
-          if len(app.metric)!=3:
-              raise AssertionError(f"Esperados 3 KPIs, obtidos {len(app.metric)}")
-          print("Dashboard passou: sem exceções e com 3 indicadores.")
+          if len(app.metric)!=5:
+              raise AssertionError(f"Esperados 5 indicadores, obtidos {len(app.metric)}")
+          print("Dashboard passou: sem exceções e com 5 indicadores.")
           PY
       - name: Exportar documentação final
         run: python src/exportar_documentos.py
@@ -108,19 +109,38 @@ jobs:
               page.locator('[data-testid="stMetric"]').first.wait_for(timeout=60000)
               page.wait_for_timeout(5000)
               n=page.locator('[data-testid="stMetric"]').count()
-              if n!=3:
-                  raise AssertionError(f"Esperados 3 cartões métricos; encontrados {n}")
+              if n!=5:
+                  raise AssertionError(f"Esperados 5 cartões métricos; encontrados {n}")
               page.screenshot(path="docs/evidencias/dashboard_streamlit.png",full_page=True)
               Path("docs/evidencias/VALIDACAO.md").write_text(
                   "# Validação do dashboard\n\n"
-                  "O GitHub Actions carregou o painel Streamlit, encontrou três cartões métricos "
+                  "O GitHub Actions carregou o painel Streamlit, encontrou cinco cartões métricos "
                   "e registrou captura visual real em dashboard_streamlit.png. "
                   "Os dois gráficos e a tabela estão previstos no código src/app.py. "
                   "Este teste não substitui avaliação de usabilidade junto aos moradores.\n",
                   encoding="utf-8")
               print("Dashboard renderizado: 3 métricas e captura salva.")
+              # Capturas reais das páginas públicas do repositório e das issues.
+              for endereco, caminho, termo in [
+                  ("https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora", "docs/evidencias/github_estrutura.png", "observatorio-climatico-juiz-de-fora"),
+                  ("https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues", "docs/evidencias/github_issues.png", "Issues"),
+              ]:
+                  try:
+                      guia=browser.new_page(viewport={"width":1400,"height":1050})
+                      resp=guia.goto(endereco,wait_until="domcontentloaded",timeout=45000)
+                      guia.wait_for_timeout(2000)
+                      if resp and resp.status==200 and termo.lower() in guia.locator("body").inner_text().lower():
+                          guia.screenshot(path=caminho,full_page=True)
+                          print("Captura real do GitHub:",caminho)
+                      else:
+                          print("Aviso: GitHub não confirmou conteúdo da página",endereco)
+                      guia.close()
+                  except Exception as exc:
+                      print("Aviso: captura do GitHub indisponível:",str(exc))
               browser.close()
           PY
+      - name: Regenerar relatórios com capturas disponíveis
+        run: python src/exportar_documentos.py
       - name: Publicar relatórios e evidências no repositório
         run: |
           git config user.name "github-actions[bot]"
@@ -128,7 +148,7 @@ jobs:
           git add docs/escopo-1/AE2-2/PLANEJAMENTO.pdf docs/escopo-1/AE2-2/PLANEJAMENTO.docx
           git add docs/escopo-1/AE1-2/RELATORIO_FINAL.pdf docs/escopo-1/AE1-2/RELATORIO_FINAL.docx
           git add docs/final/RELATORIO_FINAL.pdf docs/final/RELATORIO_FINAL.docx
-          git add docs/evidencias/
+          git add docs/evidencias/ dados/clima.duckdb dados/qualidade.json dados/metadados_coleta.json dados/clima_diario.csv docs/escopo-1/AE1-2/RESULTADOS_EXECUCAO.md
           if ! git diff --cached --quiet; then
             git commit -m "docs: publicar relatórios finais e evidência visual do Streamlit"
             git pull --rebase origin main

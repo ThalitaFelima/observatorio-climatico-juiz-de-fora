@@ -1,5 +1,7 @@
 # Atividade de Estudo 1 — Relatório técnico e analítico
 
+**Autora:** Thalita Ferreira Lima de Paula · **Repositório:** https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora
+
 **Observatório Climático Local | Juiz de Fora (MG)**  
 **Período analisado:** 1º a 30 de outubro de 2026
 
@@ -29,7 +31,9 @@ Com **pandas**, os arrays diários do JSON foram convertidos em uma tabela. A co
 | `temperatura_min`, `temperatura_max` | DOUBLE | Mínima e máxima diárias, em °C |
 | `precipitacao_mm` | DOUBLE | Precipitação acumulada diária, em mm |
 
-A chave primária é **(`cidade`, `data`)**: uma linha por cidade e dia. A carga usa `INSERT ... ON CONFLICT DO UPDATE`, de modo que uma nova execução atualiza o mesmo registro, em vez de criar duplicatas.
+A chave primária é **(`cidade`, `uf`, `data`)**: uma linha por cidade e dia. A carga usa `INSERT ... ON CONFLICT DO UPDATE`, de modo que uma nova execução atualiza o mesmo registro, em vez de criar duplicatas.
+
+A validação foi ampliada para conferir **fuso, unidades meteorológicas e metadados do ponto de grade**. A API devolveu -21.75747, -43.384613 e elevação de 704 m, diferentes das coordenadas solicitadas (-21.764, -43.350); a origem e a hora UTC permanecem no arquivo de metadados.
 
 **Evidência da qualidade e da carga:**
 
@@ -66,13 +70,13 @@ WHERE cidade = 'Juiz de Fora'
 
 **Pergunta 2 — Em quantos dias houve precipitação acima de zero?**
 ```sql
-SELECT COUNT(*) FILTER (WHERE precipitacao_mm > 0) AS dias_chuva,
+SELECT COUNT(*) FILTER (WHERE precipitacao_mm >= 1) AS dias_chuva,
        COUNT(precipitacao_mm) AS dias_validos
 FROM clima_diario
 WHERE cidade = 'Juiz de Fora'
   AND data BETWEEN DATE '2026-10-01' AND DATE '2026-10-30';
 ```
-**Resultado:** **30 dias com chuva, de 30 dias válidos**. Em oito desses dias o acumulado foi inferior a 1 mm; portanto, a contagem inclui precipitação fraca.
+**Resultado:** **22 dias com chuva (≥ 1 mm), de 30 dias válidos**. Oito dias tiveram menos de 1 mm e deixam de ser contados como dias chuvosos pelo novo limiar. Valores nulos continuam excluídos dos cálculos.
 
 **Pergunta 3 — Qual foi o maior acumulado diário e em que data ocorreu?**
 ```sql
@@ -85,9 +89,15 @@ ORDER BY precipitacao_mm DESC, data ASC LIMIT 1;
 ```
 **Resultado:** **29,1 mm em 30/10/2026**. Esse foi o maior valor diário do recorte, sem comprovar ocorrência de alagamento.
 
+### Análises adicionais recomendadas
+
+A **maior soma em três dias consecutivos** foi de **58,2 mm (03 a 05/10/2026)**, calculada apenas com janelas completas e valores válidos; a **média das máximas diárias** foi **24,97 °C**. São indicadores complementares de concentração da chuva e comportamento térmico; não comprovam inundações.
+
 ## 5. Critérios de sucesso, relevância e limitações
 
 O planejamento previa uma base com 30 dias consecutivos, três variáveis, uma tabela sem duplicações e três perguntas respondidas por SQL. **Esses critérios técnicos foram atendidos** na base publicada. A comunicação por meio de um painel acessível e a avaliação do uso pela comunidade pertencem à continuidade do projeto, não sendo condição para esta etapa da atividade.
+
+A escolha de outubro foi contextualizada por fontes externas: notícias locais que citam o INMET registram **305,5 mm no mês completo de outubro**, contra a média mensal de **117,6 mm** (aproximadamente 2,60 vezes a normal); o Cemaden publicou avaliação de risco hidrológico regional naquele período. Essa série do INMET **não é diretamente comparável** à grade Open-Meteo de 01 a 30/10 que totalizou 214,5 mm.
 
 A apresentação dos valores pode ajudar moradores a comparar a frequência e a intensidade das chuvas e a compreender melhor os registros históricos. Entretanto, os dados da Open-Meteo são **históricos e provenientes de grade/modelagem**, não necessariamente medições de uma estação instalada na localidade exata. Uma única referência espacial e 30 dias não descrevem diferenças entre bairros, não demonstram eventos de alagamento e não permitem identificar tendências climáticas de longo prazo. **Esta análise não é uma previsão meteorológica nem um sistema de alerta.**
 
@@ -95,3 +105,12 @@ O projeto utiliza informações meteorológicas públicas. Eventuais contribuiç
 
 **Evidências no repositório:** `dados/metadados_coleta.json` (requisição e data), `dados/original_open_meteo.json` (resposta original), `dados/qualidade.json` (validações), `dados/clima_diario.csv` e `dados/clima.duckdb` (registros), `sql/consultas.sql` (cálculos), `docs/escopo-1/AE1-2/RESULTADOS_EXECUCAO.md` (resultados).  
 **Fonte:** Open-Meteo — https://open-meteo.com/en/docs/historical-weather-api
+
+## Referências institucionais para contextualização (fontes distintas dos dados da API)
+
+- [Cemaden: previsão de risco geo-hidrológico em 02/10/2026](https://www.gov.br/cemaden/pt-br/assuntos/riscos-geo-hidrologicos/previsao-de-riscos-geo-hidrologicos-para-os-dias-01-10-02-10-03-10-e-04-10-2026)
+- [INMET: destaques meteorológicos de outubro de 2026](https://portal.inmet.gov.br/noticias/nota-sobre-os-destaques-meteorol%C3%B3gicos-de-outubro-de-2026)
+- [Notícia local citando dados do INMET: 305,5 mm e média de 117,6 mm](https://www.acessa.com/cidade/2026/11/amp/344824-juiz-de-fora-tem-dois-alertas-de-tempestades-e-registra-quase-o-dobro-da-chuva-esperada-em-tres-meses.html)
+- [Cemaden: rede pluviométrica e manutenção em Juiz de Fora](https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/equipes-tecnicas-do-cemaden-prosseguem-na-manutencao-de-equipamentos-na-regiao-de-juiz-de-fora)
+
+**Nota de comparabilidade:** a referência de **305,5 mm** diz respeito à estação do INMET e ao mês completo de outubro; **214,5 mm** é a soma obtida da grade Open-Meteo de **01 a 30/10/2026**. Nem o ponto espacial nem a cobertura temporal coincidem. É incorreto tomar sua diferença como erro de medição ou comparar diretamente os 214,5 mm à normal mensal de 117,6 mm para classificar o mês da grade. A normal ajuda a contextualizar os dados independentes da estação, sem substituir os indicadores calculados.
