@@ -9,11 +9,11 @@
 
 O Observatório Climático Local foi planejado para facilitar o acesso a informações históricas de chuva e temperatura em Juiz de Fora. O público beneficiário são moradores da cidade, especialmente pessoas interessadas nas condições de chuva em áreas suscetíveis a alagamentos. O projeto organiza os dados de forma compreensível, sem confundir chuva registrada com ocorrência de inundação.
 
-Foi mantido o recorte definido no planejamento: **uma localidade**, com referência em **-21.764, -43.350**, **30 dias consecutivos** e três variáveis diárias: precipitação (mm), temperatura mínima (°C) e temperatura máxima (°C). As perguntas analíticas e seus indicadores são: **quanto choveu no período?** (soma da precipitação, em mm); **em quantos dias houve chuva?** (dias com precipitação maior que zero); e **qual foi o dia de maior chuva?** (maior acumulado diário em mm e sua data). Não foi necessário alterar esse recorte.
+Foi mantido o recorte definido no planejamento: **uma localidade**, com referência em **-21.764, -43.350**, **30 dias consecutivos** e três variáveis diárias: precipitação (mm), temperatura mínima (°C) e temperatura máxima (°C). As perguntas analíticas e seus indicadores são: **quanto choveu no período?** (soma da precipitação, em mm); **em quantos dias houve chuva?** (dias com precipitação de pelo menos 1 mm); e **qual foi o dia de maior chuva?** (maior acumulado diário em mm e sua data). Não foi necessário alterar esse recorte.
 
 ## 2. Fonte, coleta e arquivos gerados
 
-Os registros foram obtidos da **API histórica da Open-Meteo**, por requisição HTTP com **Python e Requests**. A coleta documentada nos metadados ocorreu em **20/11/2026, às 20h19min53s UTC**. Os parâmetros foram: `latitude=-21.764`; `longitude=-43.350`; `start_date=2026-10-01`; `end_date=2026-10-30`; `daily=temperature_2m_min,temperature_2m_max,precipitation_sum`; e `timezone=America/Sao_Paulo`.
+Os registros foram obtidos da **API histórica da Open-Meteo**, por requisição HTTP com **Python e Requests**. A data e a hora UTC da **coleta mais recente** são preservadas em `dados/metadados_coleta.json` (campo `coletado_em_utc`), sem confundir o momento da consulta com o período meteorológico analisado. Os parâmetros foram: `latitude=-21.764`; `longitude=-43.350`; `start_date=2026-10-01`; `end_date=2026-10-30`; `daily=temperature_2m_min,temperature_2m_max,precipitation_sum`; e `timezone=America/Sao_Paulo`.
 
 A resposta recebida foi preservada em `dados/original_open_meteo.json`. Os parâmetros e o momento da coleta constam em `dados/metadados_coleta.json`. O tratamento produziu `dados/clima_diario.csv`, `dados/qualidade.json` e o banco `dados/clima.duckdb`. A resposta da API contém **30 datas** no objeto `daily`.
 

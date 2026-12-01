@@ -12,7 +12,7 @@ O estudo utiliza 30 dias consecutivos, de 1º a 30 de outubro de 2026, em Juiz d
 
 ## 2. Desenvolvimento da solução
 
-A coleta registrada nos metadados ocorreu em 20/11/2026 às 20h19min53s UTC, por meio da API histórica Open-Meteo, com Python e Requests. A resposta original foi preservada em JSON. Em seguida, os dados foram organizados e verificados com pandas, incluindo conferência de datas, tipos numéricos, valores ausentes, registros repetidos e coerência entre as temperaturas.
+A coleta foi realizada por meio da API histórica Open-Meteo, com Python e Requests. O horário exato da coleta mais recente está registrado em `dados/metadados_coleta.json` como UTC, separado das datas observadas (outubro de 2026). A resposta original foi preservada em JSON. Em seguida, os dados foram organizados e verificados com pandas, incluindo conferência de datas, tipos numéricos, valores ausentes, registros repetidos e coerência entre as temperaturas.
 
 Após a validação, os registros foram armazenados em um banco DuckDB, na tabela `clima_diario`, com chave primária composta `(cidade, uf, data)` e carga por UPSERT, evitando linhas duplicadas em novas execuções. As consultas SQL produziram os indicadores apresentados no painel Streamlit, composto por três métricas, dois gráficos e uma tabela de consulta.
 

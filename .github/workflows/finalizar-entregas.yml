@@ -148,7 +148,7 @@ jobs:
           git add docs/escopo-1/AE2-2/PLANEJAMENTO.pdf docs/escopo-1/AE2-2/PLANEJAMENTO.docx
           git add docs/escopo-1/AE1-2/RELATORIO_FINAL.pdf docs/escopo-1/AE1-2/RELATORIO_FINAL.docx
           git add docs/final/RELATORIO_FINAL.pdf docs/final/RELATORIO_FINAL.docx
-          git add docs/evidencias/ dados/clima.duckdb dados/qualidade.json dados/metadados_coleta.json dados/clima_diario.csv docs/escopo-1/AE1-2/RESULTADOS_EXECUCAO.md
+          git add docs/evidencias/
           if ! git diff --cached --quiet; then
             git commit -m "docs: publicar relatórios finais e evidência visual do Streamlit"
             git pull --rebase origin main
