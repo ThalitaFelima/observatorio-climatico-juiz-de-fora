@@ -125,7 +125,7 @@ O painel deverá ajudar moradores a consultar registros históricos em linguagem
 
 ![Issue 4 — banco DuckDB, critério de conclusão e responsável](../../evidencias/github_issue_4.png)
 
-**Evidências visuais do repositório:** [issues e seus critérios de conclusão](https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues), [estrutura de diretórios](https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora); as capturas obtidas na verificação automatizada, quando disponíveis, estão em `docs/evidencias/github_issues.png` e `docs/evidencias/github_estrutura.png`. As issues foram verificadas individualmente e contêm descrição e critério de conclusão; não se atribuiu responsável nominal quando não consta.
+**Evidências visuais do repositório:** [issues e seus critérios de conclusão](https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora/issues), [estrutura de diretórios](https://github.com/ThalitaFelima/observatorio-climatico-juiz-de-fora); as capturas obtidas na verificação automatizada, quando disponíveis, estão em `docs/evidencias/github_issues.png` e `docs/evidencias/github_estrutura.png`. As sete issues contêm descrição, critério de conclusão e identificação da responsável pelo projeto, Thalita Ferreira Lima de Paula.
 
 
 O repositório contém o desenho e os diagramas em `docs/escopo-1/AE2-2/`, o README e as pastas `src/`, `dados/` e `sql/`. O documento descreve a **solução planejada**, embora o repositório também reúna implementações de etapas posteriores.
